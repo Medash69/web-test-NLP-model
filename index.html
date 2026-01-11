@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NLP Multi-Task Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🧠</span>
+                <h1>NLP Multi-Task Analyzer</h1>
+            </div>
+            <p class="subtitle">Analysez vos textes pour détecter les émotions, la violence et le discours haineux</p>
+            <div class="model-info">
+                <span class="badge">DeBERTa-v3</span>
+                <span class="badge">92.97% Accuracy</span>
+                <span class="badge badge-live" id="status-badge">🔄 Vérification...</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="input-container">
+                    <label for="text-input" class="input-label">
+                        <span class="label-icon">📝</span>
+                        Entrez votre texte à analyser
+                    </label>
+                    <textarea 
+                        id="text-input" 
+                        class="text-input" 
+                        placeholder="Tapez ou collez votre texte ici... (max 5000 caractères)"
+                        maxlength="5000"
+                    ></textarea>
+                    <div class="input-footer">
+                        <span class="char-count"><span id="char-count">0</span> / 5000 caractères</span>
+                        <div class="button-group">
+                            <button id="clear-btn" class="btn btn-secondary">
+                                <span>🗑️</span> Effacer
+                            </button>
+                            <button id="analyze-btn" class="btn btn-primary">
+                                <span>🔍</span> Analyser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Example Texts -->
+                <div class="examples-section">
+                    <h3 class="examples-title">💡 Exemples de textes</h3>
+                    
+                    <!-- Emotions -->
+                    <div class="examples-category">
+                        <h4 class="category-title">😊 Émotions</h4>
+                        <div class="examples-grid">
+                            <button class="example-btn" data-text="I love you so much, you mean everything to me! You are the best thing that ever happened to me.">
+                                ❤️ Love
+                            </button>
+                            <button class="example-btn" data-text="I am so happy today! This is the best day of my life! Everything is going perfectly!">
+                                😊 Joy
+                            </button>
+                            <button class="example-btn" data-text="I feel so sad and alone, nobody understands me. Life feels so empty and meaningless.">
+                                😢 Sadness
+                            </button>
+                            <button class="example-btn" data-text="I am so angry right now! This is absolutely unacceptable! How dare they do this to me!">
+                                😠 Anger
+                            </button>
+                            <button class="example-btn" data-text="Oh my god, I can't believe this happened! I never expected this at all! What a shock!">
+                                😲 Surprise
+                            </button>
+                            <button class="example-btn" data-text="I am terrified of what might happen. I can't stop shaking, this is so scary.">
+                                😨 Fear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Violence -->
+                    <div class="examples-category">
+                        <h4 class="category-title">⚠️ Violence</h4>
+                        <div class="examples-grid">
+                            <button class="example-btn" data-text="Young girls in the village are forced to undergo female genital mutilation as part of tradition.">
+                                🔶 Harmful Traditional Practice
+                            </button>
+                            <button class="example-btn" data-text="I told him to leave on Monday. He left. The kids fell apart, I puked a lot, and my sister-in-law insulted me in public. I caved last night, and he's home.">
+                                💔 Emotional Violence
+                            </button>
+                            <button class="example-btn" data-text="She was sexually assaulted by her employer who threatened to fire her if she reported it.">
+                                🚫 Sexual Violence
+                            </button>
+                            <button class="example-btn" data-text="You have not bothered to check the facts on the ground. All you are putting forth is your own drama. I was fired from a job because I did not lie with the woman who was my boss. I respected my wife. So tell me whos assault was worse.">
+                                💰 Economic Violence
+                            </button>
+                            <button class="example-btn" data-text="She was beaten by her husband multiple times, leaving bruises all over her body.">
+                                👊 Physical Violence
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Hate Speech -->
+                    <div class="examples-category">
+                        <h4 class="category-title">🔴 Discours Haineux</h4>
+                        <div class="examples-grid">
+                            <button class="example-btn" data-text="You ever fuck a bitch and she start to cry? You be confused as shit">
+                                🟠 Offensive Speech
+                            </button>
+                            <button class="example-btn" data-text="All people from that country should be eliminated. They don't deserve to live among us.">
+                                🔴 Hate Speech
+                            </button>
+                            <button class="example-btn" data-text="The weather is nice today, perfect for a walk in the park with friends.">
+                                🟢 Neither (Neutral)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="results-section">
+                <h2 class="results-title">📊 Résultats de l'analyse</h2>
+                
+                <!-- Loading State -->
+                <div class="loading-state" id="loading-state">
+                    <div class="spinner"></div>
+                    <p>Analyse en cours...</p>
+                </div>
+
+                <!-- Results Cards -->
+                <div class="results-grid" id="results-grid">
+                    <!-- Emotion Card -->
+                    <div class="result-card emotion-card">
+                        <div class="card-header">
+                            <span class="card-icon">😊</span>
+                            <h3>Émotion</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="main-result">
+                                <span class="result-label" id="emotion-label">-</span>
+                                <span class="result-confidence" id="emotion-confidence">-</span>
+                            </div>
+                            <div class="probabilities" id="emotion-probs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Violence Card -->
+                    <div class="result-card violence-card">
+                        <div class="card-header">
+                            <span class="card-icon">⚠️</span>
+                            <h3>Violence</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="main-result">
+                                <span class="result-label" id="violence-label">-</span>
+                                <span class="result-confidence" id="violence-confidence">-</span>
+                            </div>
+                            <div class="probabilities" id="violence-probs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Hate Speech Card -->
+                    <div class="result-card hate-card">
+                        <div class="card-header">
+                            <span class="card-icon">🔴</span>
+                            <h3>Discours Haineux</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="main-result">
+                                <span class="result-label" id="hate-label">-</span>
+                                <span class="result-confidence" id="hate-confidence">-</span>
+                            </div>
+                            <div class="probabilities" id="hate-probs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analyzed Text -->
+                <div class="analyzed-text" id="analyzed-text">
+                    <h4>📄 Texte analysé :</h4>
+                    <p id="analyzed-text-content"></p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>🚀 Propulsé par <strong>Azure Container Apps</strong></p>
+                <p>Modèle: DeBERTa-v3-base fine-tuné | Accuracy: 92.97%</p>
+                <div class="footer-links">
+                    <a href="https://nlp-multitask-api.ashywater-496e8508.swedencentral.azurecontainerapps.io/docs" target="_blank">
+                        📚 Documentation API
+                    </a>
+                    <span class="separator">|</span>
+                    <a href="https://github.com/Medash69/NLP-multitask-SentimentAnalyzer-Deploye-Avec-AZUR" target="_blank">
+                        💻 Code Source
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
